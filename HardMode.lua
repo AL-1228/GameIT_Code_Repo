@@ -1,12 +1,39 @@
 -- LocalScript inside SubmitButton
-local SubmitButton = script.Parent
-local textBox = script.Parent.Parent:FindFirstChild("CodeInput")
-local questionBox = script.Parent.Parent:FindFirstChild("QuestionFrame"):FindFirstChild("QuestionText")
-local feedback = script.Parent.Parent:FindFirstChild("FeedbackLabel")
-local hintLabel = script.Parent.Parent:FindFirstChild("HintLabel") -- optional hint GUI
 local player = game.Players.LocalPlayer
+local screenGui = script.Parent.Parent -- Your main GUI
+local SubmitButton = script.Parent
+local textBox = screenGui:FindFirstChild("CodeInput")
+local questionBox = screenGui:FindFirstChild("QuestionFrame"):FindFirstChild("QuestionText")
+local feedback = screenGui:FindFirstChild("FeedbackLabel")
+local hintLabel = screenGui:FindFirstChild("HintLabel") -- optional hint GUI
 
--- Challenge list
+-- Create Start Button
+local startButton = Instance.new("TextButton")
+startButton.Size = UDim2.new(0.25, 0, 0.1, 0)
+startButton.Position = UDim2.new(0.375, 0, 0.45, 0)
+startButton.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+startButton.TextScaled = true
+startButton.Text = "Start"
+startButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+startButton.Parent = screenGui
+
+-- Countdown label
+local countdownLabel = Instance.new("TextLabel")
+countdownLabel.Size = UDim2.new(1, 0, 1, 0)
+countdownLabel.BackgroundTransparency = 1
+countdownLabel.TextScaled = true
+countdownLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+countdownLabel.Text = ""
+countdownLabel.Visible = false
+countdownLabel.Parent = screenGui
+
+-- Hide game UI until started
+SubmitButton.Visible = false
+textBox.Visible = false
+questionBox.Text = "Press Start to begin!"
+if hintLabel then hintLabel.Visible = false end
+
+-- Challenge list (unchanged from your current version)
 local challenges = {
 	{
 		prompt = [[
@@ -172,26 +199,54 @@ try {
 	}
 }
 
-local currentChallenge = 1
 
--- Helper function to load challenge prompt
+-- Shuffle challenges
+local function shuffle(tbl)
+	for i = #tbl, 2, -1 do
+		local j = math.random(i)
+		tbl[i], tbl[j] = tbl[j], tbl[i]
+	end
+end
+shuffle(challenges)
+
+-- State
+local currentChallenge = 1
+local correctAnswers = 0
+local answered = false
+
+-- Load challenge
 local function loadChallenge()
 	local challenge = challenges[currentChallenge]
+	answered = false
 	if challenge then
 		questionBox.Text = "🧠 Challenge:" .. challenge.prompt
 		textBox.Text = ""
 		feedback.Text = ""
 		if hintLabel then
 			hintLabel.Text = "💡 Hint: " .. challenge.hint
+			hintLabel.Visible = true
 		end
 	else
-		questionBox.Text = "🎉 All challenges completed!"
-		feedback.Text = "Great Job!!!"
+		-- Show score
+		questionBox.Text = "🎉 Quiz completed!\nYou got " .. correctAnswers .. " / " .. #challenges .. " correct!"
+		feedback.Text = "Press Start to try again."
+		SubmitButton.Visible = false
+		textBox.Visible = false
+		if hintLabel then hintLabel.Visible = false end
+
+		-- Reset after 5 seconds
+		wait(5)
+		startButton.Visible = true
+		questionBox.Text = "Press Start to begin!"
+		feedback.Text = ""
 	end
 end
 
--- On submit
+-- Submit answer (only once per challenge)
 SubmitButton.MouseButton1Click:Connect(function()
+	if answered then return end -- prevent multiple attempts
+	answered = true
+
 	local input = textBox.Text
 	local challenge = challenges[currentChallenge]
 
@@ -199,22 +254,40 @@ SubmitButton.MouseButton1Click:Connect(function()
 		feedback.Text = "✅ Correct!"
 		feedback.TextColor3 = Color3.fromRGB(0, 200, 0)
 
-		-- Award XP
+		correctAnswers += 1
+
 		local awardXP = game:GetService("ReplicatedStorage"):FindFirstChild("AwardXP")
 		if awardXP then
 			awardXP:FireServer(challenge.xp)
 		end
-
-		-- Next challenge
-		currentChallenge += 1
-		wait(1.5)
-		loadChallenge()
 	else
-		feedback.Text = "❌ Incorrect. " .. (challenge.hint or "")
+		feedback.Text = "❌ Incorrect."
 		feedback.TextColor3 = Color3.fromRGB(200, 0, 0)
 	end
+
+	currentChallenge += 1
+	wait(1.5)
+	loadChallenge()
 end)
 
--- Initial load
-loadChallenge()
+-- Countdown
+local function startCountdown()
+	countdownLabel.Visible = true
+	for i = 3, 1, -1 do
+		countdownLabel.Text = tostring(i)
+		wait(1)
+	end
+	countdownLabel.Visible = false
+	SubmitButton.Visible = true
+	textBox.Visible = true
+	loadChallenge()
+end
 
+-- Start button
+startButton.MouseButton1Click:Connect(function()
+	startButton.Visible = false
+	currentChallenge = 1
+	correctAnswers = 0
+	shuffle(challenges)
+	startCountdown()
+end)
