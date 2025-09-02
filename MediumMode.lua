@@ -87,6 +87,14 @@ local function loadQuestion()
 		end
 	else
 		feedback.Text = "🎉 Quiz finished!\nCorrect Answers: " .. correctAnswers .. " / " .. #questions
+		
+		-- After finishing quiz
+		local rs = game:GetService("ReplicatedStorage")
+		local badgeEvent = rs:FindFirstChild("AwardBadge")
+		if badgeEvent then
+			badgeEvent:FireServer("Medium", correctAnswers)
+		end
+		
 		feedback.TextColor3 = Color3.fromRGB(0, 0, 200)
 		textBox.Visible = false
 		SubmitButton.Visible = false

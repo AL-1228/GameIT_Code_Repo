@@ -229,6 +229,14 @@ local function loadChallenge()
 	else
 		-- Show score
 		questionBox.Text = "🎉 Quiz completed!\nYou got " .. correctAnswers .. " / " .. #challenges .. " correct!"
+		
+		-- After finishing quiz
+		local rs = game:GetService("ReplicatedStorage")
+		local badgeEvent = rs:FindFirstChild("AwardBadge")
+		if badgeEvent then
+			badgeEvent:FireServer("Hard", correctAnswers)
+		end
+		
 		feedback.Text = "Press Start to try again."
 		SubmitButton.Visible = false
 		textBox.Visible = false
@@ -270,6 +278,7 @@ SubmitButton.MouseButton1Click:Connect(function()
 	loadChallenge()
 end)
 
+
 -- Countdown
 local function startCountdown()
 	countdownLabel.Visible = true
@@ -291,3 +300,9 @@ startButton.MouseButton1Click:Connect(function()
 	shuffle(challenges)
 	startCountdown()
 end)
+
+-- Fire server to check badge conditions
+local awardBadge = game:GetService("ReplicatedStorage"):FindFirstChild("AwardBadge")
+if awardBadge then
+	awardBadge:FireServer("Hard", correctAnswers) -- For Hard Mode
+end

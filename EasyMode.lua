@@ -103,6 +103,14 @@ local function loadQuestion()
 	else
 		-- Finished all questions
 		feedback.Text = "🎉 Quiz finished! You got " .. correctCount .. "/" .. #questions .. " correct."
+
+		-- After finishing quiz
+		local rs = game:GetService("ReplicatedStorage")
+		local badgeEvent = rs:FindFirstChild("AwardBadge")
+		if badgeEvent then
+			badgeEvent:FireServer("Easy", correctCount)
+		end
+
 		for _, btn in pairs(buttons) do
 			btn.Visible = false
 		end
