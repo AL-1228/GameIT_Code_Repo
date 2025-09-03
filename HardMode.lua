@@ -33,6 +33,59 @@ textBox.Visible = false
 questionBox.Text = "Press Start to begin!"
 if hintLabel then hintLabel.Visible = false end
 
+local UserInputService = game:GetService("UserInputService")
+
+-- Create overlay editor (transparent background)
+local codeEditorGui = Instance.new("ScreenGui")
+codeEditorGui.Name = "MobileCodeEditor"
+codeEditorGui.ResetOnSpawn = false
+codeEditorGui.IgnoreGuiInset = true
+codeEditorGui.Enabled = false -- hidden by default
+codeEditorGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Big multiline textbox (transparent around it)
+local editorBox = Instance.new("TextBox")
+editorBox.Size = UDim2.new(0.95, 0, 0.5, 0)
+editorBox.Position = UDim2.new(0.025, 0, 0.25, 0)
+editorBox.MultiLine = true
+editorBox.ClearTextOnFocus = false
+editorBox.TextWrapped = false
+editorBox.TextScaled = false
+editorBox.TextSize = 20
+editorBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255) -- white background just for the typing area
+editorBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+editorBox.Font = Enum.Font.Code
+editorBox.Parent = codeEditorGui
+
+-- Done button (floating)
+local doneBtn = Instance.new("TextButton")
+doneBtn.Size = UDim2.new(0.25, 0, 0.08, 0)
+doneBtn.Position = UDim2.new(0.375, 0, 0.78, 0)
+doneBtn.Text = "✅ Done"
+doneBtn.TextScaled = true
+doneBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+doneBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+doneBtn.Font = Enum.Font.SourceSansBold
+doneBtn.Parent = codeEditorGui
+
+-- Mobile hook
+if UserInputService.TouchEnabled then
+	textBox.Focused:Connect(function()
+		-- Open overlay editor instead of small box
+		textBox:ReleaseFocus()
+		editorBox.Text = textBox.Text
+		codeEditorGui.Enabled = true
+		editorBox:CaptureFocus()
+	end)
+
+	doneBtn.MouseButton1Click:Connect(function()
+		-- Save back to original textbox
+		textBox.Text = editorBox.Text
+		codeEditorGui.Enabled = false
+	end)
+end
+
+
 -- ✅ Hard Mode Challenge Pool (20 questions total, will randomize & pick 10)
 local challengePool = {
 	{
@@ -48,8 +101,8 @@ public class Exercise {
 
 Output: Hello World!
 ]],
-		pattern = "System%.out%.println%(\"Hello World\"%)%s*;",
-		hint = 'System.out.println("Hello World!");',
+		pattern = "System%s*%.%s*out%s*%.%s*println%s*%(%s*\"Hello World!?\"%s*%)%s*;?",
+		hint = '',
 		xp = 100
 	},
 	{
@@ -64,8 +117,10 @@ public class Exercise {
 
 Output: 50
 ]],
-		pattern = "int%s+sum%s*=%s*24%s*%+%s*26%s*;",
-		hint = "int sum = 24 + 26;",
+		pattern = {"int%s+sum%s*=%s*24%s*%+%s*26%s*%;",  -- matches int sum = 24 + 26;
+					"int%s+sum%s*=%s*50%s*%;",           -- matches int sum = 50;
+					"int%s+sum%s*=%s*%d+%s*%+%s*%d+%s*%;"},
+		hint = "",
 		xp = 100
 	},
 	{
@@ -98,7 +153,7 @@ public class Exercise1 {
 }
 ]],
 		pattern = "if%s*%(%s*input%s*>%s*0%s*%)",
-		hint = "if (input > 0) ... else if (input < 0)",
+		hint = "seperate 2 answers with comma",
 		xp = 150
 	},
 	{
@@ -122,7 +177,7 @@ class Natural_Number {
 }
 ]],
 		pattern = "while%s*%(%s*s%s*<=%s*e%s*%)",
-		hint = "while(s<=e)",
+		hint = "",
 		xp = 150
 	},
 	{
@@ -142,8 +197,8 @@ public class for_loop {
     }
 }
 ]],
-		pattern = "for%s*%(%s*int%s+i%s*=%s*1%s*;%s*i%s*<=%s*n%s*;%s*i%+%+%s*%)",
-		hint = "for(int i=1; i<=n; i++)",
+		pattern = "for%s*%(%s*int%s*i%s*=%s*1%s*;%s*i%s*<=%s*n%s*;%s*i%+%+%s*%)",
+		hint = "",
 		xp = 150
 	},
 	{
@@ -152,7 +207,7 @@ public class for_loop {
 		
 		]],
 		pattern = "String%[%]%s+%a[%w_]*%s*;",
-		hint = "String[] myText;",
+		hint = "",
 		xp = 100
 	},
 	{
@@ -166,15 +221,15 @@ public static void main(String[] args) {
     _________ ;
 }
 ]],
-		pattern = "myMethod%(%s*%)",
-		hint = "myMethod();",
+		pattern = "myMethod%s*%(%s*%)",
+		hint = "",
 		xp = 100
 	},
 	{
 		prompt = [[ Create an object of MyClass called myObj with the correct syntax.
         ]],
 		pattern = "MyClass%s+myObj%s*=%s*new%s+MyClass%(%s*%)%s*;",
-		hint = "MyClass myObj = new MyClass();",
+		hint = "",
 		xp = 150
 	},
 	{
@@ -188,13 +243,13 @@ try {
 }
 		]],
 		pattern = "catch%s*%(%s*Exception%s+%a[%w_]*%s*%)",
-		hint = "catch (Exception e)",
+		hint = "",
 		xp = 150
 	},
 	{
 		prompt = "What is correct syntax to create a Date object?",
 		pattern = "LocalDate%s+%a[%w_]*%s*=%s*LocalDate%.now%(%s*%)%s*;",
-		hint = "LocalDate myObj = LocalDate.now();",
+		hint = "",
 		xp = 150
 	},
 	--11
@@ -217,8 +272,8 @@ public class Car {
 
 Output: Toyota
 ]],
-		pattern = "Car%s+myCar%s*=%s*new%s+Car%(%s*\"Toyota\"%s*%)%s*;",
-		hint = 'Car myCar = new Car("Toyota");',
+		pattern = "Car%s+myCar%s*=%s*new%s+Car%s*%(%s*\"Toyota\"%s*%)%s*;",
+		hint = '',
 		xp = 100
 	},
 	--12
@@ -242,7 +297,7 @@ public class Main {
 Output: Woof!
 ]],
 		pattern = "dog%.makeSound%(%s*%)%s*;",
-		hint = "dog.makeSound();",
+		hint = "",
 		xp = 100
 	},
 	{
@@ -260,7 +315,7 @@ public class Main {
 }
 ]],
 		pattern = "catch%s*%(%s*ArithmeticException%s+%a[%w_]*%s*%)",
-		hint = "catch (ArithmeticException e)",
+		hint = "",
 		xp = 100
 	},
 	{
@@ -277,7 +332,7 @@ public class Main {
 }
 ]],
 		pattern = "LocalDate%s+today%s*=%s*LocalDate%.now%(%s*%)%s*;",
-		hint = "LocalDate today = LocalDate.now();",
+		hint = "",
 		xp = 100
 	},
 	{
@@ -300,8 +355,9 @@ public class Main {
 
 Output: Alice
 ]],
-		pattern = "System%.out%.println%(%s*p%.getName%(%s*%)%s*%)%s*;",
-		hint = "System.out.println(p.getName());",
+		pattern = {"System%.out%.println%(%s*p%.getName%(%s*%)%s*%)%s*;",
+					"System%.out%.print%(%s*p%.getName%(%s*%)%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 	{
@@ -318,8 +374,11 @@ public class Main {
 
 Output: 21
 ]],
-		pattern = "System%.out%.println%(%s*x%s*%*%s*y%s*%)%s*;",
-		hint = "System.out.println(x * y);",
+		pattern = {"System%.out%.println%(%s*x%s*%*%s*y%s*%)%s*;",
+					"System%.out%.println%(%s*y%s*%*%s*x%s*%)%s*;",
+					"System%.out%.print%(%s*x%s*%*%s*y%s*%)%s*;",
+					"System%.out%.print%(%s*y%s*%*%s*x%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 	{
@@ -338,7 +397,7 @@ public class Main {
 }
 ]],
 		pattern = "catch%s*%(%s*ArrayIndexOutOfBoundsException%s+%a[%w_]*%s*%)",
-		hint = "catch (ArrayIndexOutOfBoundsException e)",
+		hint = "",
 		xp = 100
 	},
 	{
@@ -354,8 +413,9 @@ public class Main {
 
 Output: JAVA
 ]],
-		pattern = "System%.out%.println%(%s*text%.toUpperCase%(%s*%)%s*%)%s*;",
-		hint = "System.out.println(text.toUpperCase());",
+		pattern = {"System%.out%.println%(%s*text%.toUpperCase%(%s*%)%s*%)%s*;",
+					"System%.out%.print%(%s*text%.toUpperCase%(%s*%)%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 	{
@@ -373,8 +433,9 @@ public class Main {
     }
 }
 ]],
-		pattern = "System%.out%.println%(%s*myBook%.title%s*%)%s*;",
-		hint = "System.out.println(myBook.title);",
+		pattern = {"System%.out%.println%(%s*myBook%.title%s*%)%s*;",
+				"System%.out%.print%(%s*myBook%.title%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 	{
@@ -391,8 +452,11 @@ public class Main {
 
 Output: 40
 ]],
-		pattern = "System%.out%.println%(%s*a%s*%+%s*b%s*%)%s*;",
-		hint = "System.out.println(a + b);",
+		pattern = {"System%.out%.println%(%s*a%s*%+%s*b%s*%)%s*;",
+					"System%.out%.print%(%s*a%s*%+%s*b%s*%)%s*;",
+					"System%.out%.println%(%s*b%s*%+%s*a%s*%)%s*;",
+					"System%.out%.print%(%s*b%s*%+%s*a%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 	{
@@ -411,8 +475,9 @@ public class Main {
 }
 Output: Null value encountered
 ]],
-		pattern = "System%.out%.println%(text%.length%(%)%)%s*;",
-		hint = "System.out.println(text.length());",
+		pattern = {"System%.out%.println%(%s*text%.length%s*%(%s*%)%s*%)%s*;",
+				"System%.out%.print%(%s*text%.length%s*%(%s*%)%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 
@@ -435,8 +500,11 @@ public class Main {
 }
 Output: 15
 ]],
-		pattern = "System%.out%.println%(calc%.add%(%s*10%s*,%s*5%s*%)%)%s*;",
-		hint = "System.out.println(calc.add(10, 5));",
+		pattern = {"System%.out%.println%(%s*calc%.add%s*%(%s*10%s*,%s*5%s*%)%s*%)%s*;",
+					"System%.out%.print%(%s*calc%.add%s*%(%s*10%s*,%s*5%s*%)%s*%)%s*;",
+					"System%.out%.print%(%s*calc%.add%s*%(%s*5%s*,%s*10%s*%)%s*%)%s*;",
+					"System%.out%.println%(%s*calc%.add%s*%(%s*5%s*,%s*10%s*%)%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 
@@ -454,8 +522,11 @@ public class Main {
 }
 Output: 4
 ]],
-		pattern = "(System%.out%.println%(num%s*%%s*divisor%))|(int%s+r%s*=%s*num%s*%%s*divisor%s*;%s*System%.out%.println%(r%))",
-		hint = "System.out.println(num % divisor); OR int r = num % divisor; System.out.println(r);",
+		pattern = {"System%.out%.println%(%s*num%s*%%%s*divisor%s*%)%s*;",
+					"System%.out%.print%(%s*num%s*%%%s*divisor%s*%)%s*;",
+					"int%s+r%s*=%s*num%s*%%%s*divisor%s*;%s*System%.out%.println%(%s*r%s*%)%s*;",
+					"int%s+r%s*=%s*num%s*%%%s*divisor%s*;%s*System%.out%.print%(%s*r%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 
@@ -482,8 +553,9 @@ public class Main {
 }
 Output: Bark
 ]],
-		pattern = "void%s+sound%s*%(%s*%)%s*{[%s\r\n]*System%.out%.println%(\"Bark\"%)%s*;[%s\r\n]*}",
-		hint = "void sound() { System.out.println(\"Bark\"); }",
+		pattern = {"void%s+sound%s*%(%s*%)%s*{[%s\r\n]*System%.out%.println%(%s*\"Bark\"%s*%)%s*;[%s\r\n]*}",
+					"void%s+sound%s*%(%s*%)%s*{[%s\r\n]*System%.out%.print%(%s*\"Bark\"%s*%)%s*;[%s\r\n]*}"},
+		hint = "",
 		xp = 100
 	},
 
@@ -505,10 +577,10 @@ public class Main {
         System.out.println(s1.name);
     }
 }
-Output: Alice
+Output: John
 ]],
-		pattern = "Student%s+s1%s*=%s*new%s+Student%(%s*\"Alice\"%s*%)%s*;",
-		hint = "Student s1 = new Student(\"Alice\");",
+		pattern = "Student%s+s1%s*=%s*new%s+Student%s*%(%s*\"John\"%s*%)%s*;",
+		hint = "",
 		xp = 100
 	},
 
@@ -526,8 +598,9 @@ public class Main {
 }
 Output: Java Programming
 ]],
-		pattern = "(System%.out%.println%(first%s*%+%s*\" \"%s*%+%s*last%))|(String%s+full%s*=%s*first%s*%+%s*\" \"%s*%+%s*last%s*;%s*System%.out%.println%(full%))",
-		hint = "System.out.println(first + \" \" + last); OR String full = first + \" \" + last; System.out.println(full);",
+		pattern = {"System%.out%.println%(%s*first%s*%+%s*\" \"%s*%+%s*last%s*%)%s*;",
+					"String%s+full%s*=%s*first%s*%+%s*\" \"%s*%+%s*last%s*;%s*System%.out%.println%(%s*full%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	},
 
@@ -546,7 +619,7 @@ public class Main {
 Output: Hello World
 ]],
 		pattern = "sb%.append%(%s*\" World\"%s*%)%s*;",
-		hint = "sb.append(\" World\");",
+		hint = "",
 		xp = 100
 	},
 
@@ -572,7 +645,7 @@ public class Main {
 }
 ]],
 		pattern = "catch%s*%(%s*MyException%s+%a[%w_]*%s*%)",
-		hint = "catch (MyException e)",
+		hint = "",
 		xp = 100
 	},
 
@@ -586,8 +659,9 @@ for (int i = 1; i <= n; i++) {
 }
 Output if n=5: 120
 ]],
-		pattern = "(fact%s*=%s*fact%s*%*%s*i%s*;)|(fact%s*%*=%s*i%s*;)",
-		hint = "fact = fact * i; OR fact *= i;",
+		pattern = {"fact%s*=%s*fact%s*%*%s*i%s*%;", 
+					"fact%s*%*=%s*i%s*%;"},
+		hint = "",
 		xp = 100
 	},
 
@@ -604,8 +678,9 @@ public class Main {
 }
 Output: java
 ]],
-		pattern = "System%.out%.println%(word%.toLowerCase%(%)%)%s*;",
-		hint = "System.out.println(word.toLowerCase());",
+		pattern = {"System%.out%.println%(%s*word%.toLowerCase%s*%(%s*%)%s*%)%s*;",
+					"System%.out%.print%(%s*word%.toLowerCase%s*%(%s*%)%s*%)%s*;"},
+		hint = "",
 		xp = 100
 	}
 }
@@ -665,7 +740,7 @@ local function loadChallenge()
 	end
 end
 
--- Submit answer (only once per challenge)
+-- Submit answer (with multiple pattern check)
 SubmitButton.MouseButton1Click:Connect(function()
 	if answered then return end
 	answered = true
@@ -673,7 +748,23 @@ SubmitButton.MouseButton1Click:Connect(function()
 	local input = textBox.Text
 	local challenge = challenges[currentChallenge]
 
-	if challenge and string.match(input, challenge.pattern) then
+	local correct = false
+	if challenge then
+		-- check single pattern
+		if type(challenge.pattern) == "string" then
+			correct = string.match(input, challenge.pattern) ~= nil
+			-- check multiple patterns (for OR)
+		elseif type(challenge.pattern) == "table" then
+			for _, p in ipairs(challenge.pattern) do
+				if string.match(input, p) then
+					correct = true
+					break
+				end
+			end
+		end
+	end
+
+	if correct then
 		feedback.Text = "✅ Correct!"
 		feedback.TextColor3 = Color3.fromRGB(0, 200, 0)
 		correctAnswers += 1

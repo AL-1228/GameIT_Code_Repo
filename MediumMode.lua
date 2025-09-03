@@ -47,6 +47,59 @@ countdownLabel.TextYAlignment = Enum.TextYAlignment.Center
 countdownLabel.Visible = false
 countdownLabel.Parent = parentGui
 
+local UserInputService = game:GetService("UserInputService")
+
+-- Create overlay editor (transparent background so questions stay visible)
+local codeEditorGui = Instance.new("ScreenGui")
+codeEditorGui.Name = "MobileCodeEditor"
+codeEditorGui.ResetOnSpawn = false
+codeEditorGui.IgnoreGuiInset = true
+codeEditorGui.Enabled = false -- hidden until opened
+codeEditorGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Big multiline textbox
+local editorBox = Instance.new("TextBox")
+editorBox.Size = UDim2.new(0.95, 0, 0.5, 0)
+editorBox.Position = UDim2.new(0.025, 0, 0.25, 0)
+editorBox.MultiLine = true
+editorBox.ClearTextOnFocus = false
+editorBox.TextWrapped = false
+editorBox.TextScaled = false
+editorBox.TextSize = 20
+editorBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255) -- white only under text
+editorBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+editorBox.Font = Enum.Font.Code
+editorBox.Parent = codeEditorGui
+
+-- Floating Done button
+local doneBtn = Instance.new("TextButton")
+doneBtn.Size = UDim2.new(0.25, 0, 0.08, 0)
+doneBtn.Position = UDim2.new(0.375, 0, 0.78, 0)
+doneBtn.Text = "✅ Done"
+doneBtn.TextScaled = true
+doneBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+doneBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+doneBtn.Font = Enum.Font.SourceSansBold
+doneBtn.Parent = codeEditorGui
+
+-- Mobile hook
+if UserInputService.TouchEnabled then
+	textBox.Focused:Connect(function()
+		-- Open overlay editor instead of small input
+		textBox:ReleaseFocus()
+		editorBox.Text = textBox.Text
+		codeEditorGui.Enabled = true
+		editorBox:CaptureFocus()
+	end)
+
+	doneBtn.MouseButton1Click:Connect(function()
+		-- Copy back to original textbox
+		textBox.Text = editorBox.Text
+		codeEditorGui.Enabled = false
+	end)
+end
+
+
 -- Questions (30 total, randomized later)
 local questions = {
 	{question = "Topic Exception Handling:\n_____ {\n    int result = 10 / 0;\n} _____ (ArithmeticException e) {\n    System.out.println(\"Cannot divide by zero.\");\n}", answer = "try, catch", xp = 100},
