@@ -47,7 +47,7 @@ countdownLabel.TextYAlignment = Enum.TextYAlignment.Center
 countdownLabel.Visible = false
 countdownLabel.Parent = parentGui
 
--- Questions
+-- Questions (30 total, randomized later)
 local questions = {
 	{question = "Topic Exception Handling:\n_____ {\n    int result = 10 / 0;\n} _____ (ArithmeticException e) {\n    System.out.println(\"Cannot divide by zero.\");\n}", answer = "try, catch", xp = 100},
 	{question = "Topic Control Structures:\nThe _____________ loop is best used when you want to iterate through all elements in an array or collection without using an index.", answer = "enhanced, for", xp = 100},
@@ -58,7 +58,29 @@ local questions = {
 	{question = "Topic Methods and Scope:\nIf a variable is declared inside a method, it can only be accessed __________ that method.", answer = "inside", xp = 100},
 	{question = "Topic Methods and Scope:\nTo return a value from a method, use the __________ keyword followed by the value.", answer = "return", xp = 100},
 	{question = "Topic Arrays and Collections:\nint[] nums = {1, 2, 3};\nSystem.out.println(nums[1]);\nWill print the value _____, which is at index _____.", answer = "2, 1", xp = 100},
-	{question = "Topic Control Structures:\nTo check if a condition is not true in an if statement, use the _____ operator.", answer = "!", xp = 100}
+	{question = "Topic Control Structures:\nTo check if a condition is not true in an if statement, use the _____ operator.", answer = "!", xp = 100},
+
+	-- New questions added below (11-30)
+	{question = "Topic Variables:\nThe default value of an int variable in Java is _____.", answer = "0", xp = 100},
+	{question = "Topic Variables:\nWhich keyword is used to declare a constant variable in Java? _____", answer = "final", xp = 100},
+	{question = "Topic Data Types:\nThe data type used to store true/false values is _____.", answer = "boolean", xp = 100},
+	{question = "Topic Data Types:\nThe wrapper class for int in Java is _____.", answer = "Integer", xp = 100},
+	{question = "Topic Operators:\nThe operator '==' checks for _____ equality.", answer = "value", xp = 100},
+	{question = "Topic Operators:\nWhich operator is used for string concatenation in Java? _____", answer = "+", xp = 100},
+	{question = "Topic Strings:\nString str = \"Hello\";\nstr.length();\nThe result will be _____.", answer = "5", xp = 100},
+	{question = "Topic Strings:\nString str = \"Java\";\nstr.toUpperCase();\nThe result will be _____.", answer = "JAVA", xp = 100},
+	{question = "Topic Loops:\nA loop that never ends is called an _____ loop.", answer = "infinite", xp = 100},
+	{question = "Topic Loops:\nWhich loop is guaranteed to execute at least once? _____", answer = "do while", xp = 100},
+	{question = "Topic OOP:\nIn OOP, the process of hiding internal details and showing only functionality is called _____.", answer = "abstraction", xp = 100},
+	{question = "Topic OOP:\nWhen a subclass provides a specific implementation of a method already defined in its superclass, it is called _____.", answer = "overriding", xp = 100},
+	{question = "Topic OOP:\nUsing the same method name with different parameters in a class is called _____.", answer = "overloading", xp = 100},
+	{question = "Topic OOP:\nThe 'extends' keyword is used for _____.", answer = "inheritance", xp = 100},
+	{question = "Topic OOP:\nAn object is an instance of a _____.", answer = "class", xp = 100},
+	{question = "Topic Exceptions:\nWhich keyword is used to manually throw an exception in Java? _____", answer = "throw", xp = 100},
+	{question = "Topic Exceptions:\nWhich keyword is used to define a block of code that will always execute? _____", answer = "finally", xp = 100},
+	{question = "Topic Exceptions:\nThe parent class of all exceptions in Java is _____.", answer = "Throwable", xp = 100},
+	{question = "Topic Keywords:\nWhich keyword is used to create a new object in Java? _____", answer = "new", xp = 100},
+	{question = "Topic Keywords:\nWhich keyword is used to prevent a class from being inherited? _____", answer = "final", xp = 100}
 }
 
 -- Shuffle questions before starting
@@ -86,15 +108,15 @@ local function loadQuestion()
 			hintLabel.Text = "💡 Make sure to separate the answers with commas"
 		end
 	else
-		feedback.Text = "🎉 Quiz finished!\nCorrect Answers: " .. correctAnswers .. " / " .. #questions
-		
+		feedback.Text = "🎉 Quiz finished!\nCorrect Answers: " .. correctAnswers .. " / 10"
+
 		-- After finishing quiz
 		local rs = game:GetService("ReplicatedStorage")
 		local badgeEvent = rs:FindFirstChild("AwardBadge")
 		if badgeEvent then
 			badgeEvent:FireServer("Medium", correctAnswers)
 		end
-		
+
 		feedback.TextColor3 = Color3.fromRGB(0, 0, 200)
 		textBox.Visible = false
 		SubmitButton.Visible = false
@@ -151,6 +173,13 @@ startButton.MouseButton1Click:Connect(function()
 
 	-- reshuffle for a new game
 	shuffle(questions)
+
+	-- only take 10 questions out of 30
+	local selected = {}
+	for i = 1, 10 do
+		table.insert(selected, questions[i])
+	end
+	questions = selected
 
 	startButton.Visible = false
 	startCountdown()
